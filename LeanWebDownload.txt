@@ -1,0 +1,35 @@
+import Mathlib.Tactic.Ring
+import Mathlib.Data.Real.Basic
+
+namespace SZD
+
+theorem szd_quadratic_pde_matching
+    (α β δ δ_dot lam_dot z : ℝ)
+    (h_drift : δ_dot = -β)
+    (h_disc  : lam_dot = -2 * α) :
+    (-2 * δ_dot * z + (2 * δ * δ_dot - lam_dot)) =
+    (α * 2 + β * (2 * (z - δ))) := by
+  rw [h_drift, h_disc]
+  ring
+
+theorem szd_two_body_interaction_cancellation
+    (s₁ s₂ : ℝ) (h_neq : s₁ ≠ s₂) :
+    (1 / (s₁ - s₂)) + (1 / (s₂ - s₁)) = 0 := by
+  have h2 : s₂ - s₁ = -(s₁ - s₂) := by ring
+  rw [h2, div_neg]
+  ring
+
+theorem szd_parabolic_escape_trajectory
+    (α β₀ Δt Δx y : ℝ)
+    (h_alpha : α ≠ 0)
+    (h_re    : Δx = -β₀ * Δt)
+    (h_im    : y ^ 2 = 2 * α * Δt) :
+    Δx = -(β₀ / (2 * α)) * (y ^ 2) := by
+  rw [h_re, h_im]
+  have h2a : 2 * α ≠ 0 := mul_ne_zero two_ne_zero h_alpha
+  have h_cancel : (β₀ / (2 * α)) * (2 * α) = β₀ := div_mul_cancel₀ β₀ h2a
+  calc
+    -β₀ * Δt = -((β₀ / (2 * α)) * (2 * α)) * Δt := by rw [h_cancel]
+    _ = -(β₀ / (2 * α)) * (2 * α * Δt) := by ring
+
+end SZD
